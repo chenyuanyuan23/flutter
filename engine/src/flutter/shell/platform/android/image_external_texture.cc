@@ -112,33 +112,37 @@ AHardwareBuffer* ImageExternalTexture::AHardwareBufferFor(
     const fml::jni::JavaRef<jobject>& hardware_buffer) {
   JNIEnv* env = fml::jni::AttachCurrentThread();
   FML_CHECK(env != nullptr);
-  
+
   // 检查 hardware_buffer 是否为 null
   if (hardware_buffer.obj() == nullptr) {
-    FML_LOG(WARNING) << "[ImageTexture] HardwareBuffer is null, returning nullptr";
+    FML_LOG(WARNING)
+        << "[ImageTexture] HardwareBuffer is null, returning nullptr";
     return nullptr;
   }
-  
+
   const auto& proc =
       impeller::android::GetProcTable().AHardwareBuffer_fromHardwareBuffer;
   if (!proc) {
-    FML_LOG(WARNING) << "[ImageTexture] AHardwareBuffer_fromHardwareBuffer proc not available";
+    FML_LOG(WARNING) << "[ImageTexture] AHardwareBuffer_fromHardwareBuffer "
+                        "proc not available";
     return nullptr;
   }
-  
+
   // 清除任何待处理的 JNI 异常
   fml::jni::ClearException(env, true);
-  
+
   AHardwareBuffer* result = proc(env, hardware_buffer.obj());
-  
+
   // 检查是否有 JNI 异常发生
   if (fml::jni::HasException(env)) {
-    FML_LOG(ERROR) << "[ImageTexture] Failed to get native hardware buffer from Java object, "
-                   << "likely the HardwareBuffer has been closed. Returning null instead of crashing.";
+    FML_LOG(ERROR) << "[ImageTexture] Failed to get native hardware buffer "
+                      "from Java object, "
+                   << "likely the HardwareBuffer has been closed. Returning "
+                      "null instead of crashing.";
     fml::jni::ClearException(env, true);
     return nullptr;
   }
-  
+
   return result;
 }
 

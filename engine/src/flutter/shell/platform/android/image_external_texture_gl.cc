@@ -44,13 +44,14 @@ void ImageExternalTextureGL::UpdateImage(JavaLocalRef& hardware_buffer,
                                          const SkRect& bounds,
                                          PaintContext& context) {
   AHardwareBuffer* latest_hardware_buffer = AHardwareBufferFor(hardware_buffer);
-  
+
   // 检查 AHardwareBuffer 是否有效
   if (latest_hardware_buffer == nullptr) {
-    FML_LOG(WARNING) << "[ImageTexture] Failed to get valid AHardwareBuffer, skipping frame update";
+    FML_LOG(WARNING) << "[ImageTexture] Failed to get valid AHardwareBuffer, "
+                        "skipping frame update";
     return;
   }
-  
+
   std::optional<HardwareBufferKey> key =
       impeller::android::HardwareBuffer::GetSystemUniqueID(
           latest_hardware_buffer);
@@ -77,14 +78,15 @@ void ImageExternalTextureGL::ProcessFrame(PaintContext& context,
   if (image.is_null()) {
     return;
   }
-  
+
   JavaLocalRef hardware_buffer = HardwareBufferFor(image);
   if (hardware_buffer.is_null()) {
-    FML_LOG(WARNING) << "[ImageTexture] Failed to get HardwareBuffer from Image, skipping frame";
+    FML_LOG(WARNING) << "[ImageTexture] Failed to get HardwareBuffer from "
+                        "Image, skipping frame";
     CloseImage(image);
     return;
   }
-  
+
   UpdateImage(hardware_buffer, bounds, context);
   CloseHardwareBuffer(hardware_buffer);
   CloseImage(image);

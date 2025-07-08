@@ -1591,22 +1591,23 @@ JavaLocalRef PlatformViewAndroidJNIImpl::ImageGetHardwareBuffer(
     // Return null.
     return JavaLocalRef();
   }
-  
+
   // Clear any pending exceptions
   fml::jni::ClearException(env, true);
-  
+
   JavaLocalRef r = JavaLocalRef(
       env,
       env->CallObjectMethod(image.obj(), g_image_get_hardware_buffer_method));
-  
+
   // Gracefully check for exceptions instead of crashing
   if (fml::jni::HasException(env)) {
-    FML_LOG(ERROR) << "[ImageTexture] Failed to get HardwareBuffer from Image, likely already closed. "
-                     << "Returning null instead of crashing.";
+    FML_LOG(ERROR) << "[ImageTexture] Failed to get HardwareBuffer from Image, "
+                      "likely already closed. "
+                   << "Returning null instead of crashing.";
     fml::jni::ClearException(env, true);
     return JavaLocalRef();  // Return null instead of crashing
   }
-  
+
   return r;
 }
 

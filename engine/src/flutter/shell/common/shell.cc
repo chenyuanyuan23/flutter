@@ -437,10 +437,10 @@ Shell::Shell(DartVMRef vm,
       weak_factory_(this) {
   FML_LOG(WARNING) << ">>>>>>>>>> 使用自己编译的 Flutter Engine <<<<<<<<<<";
   FML_LOG(WARNING) << ">>>>>>>>>> Engine Version: " << GetFlutterEngineVersion()
-                << " <<<<<<<<<<";
+                   << " <<<<<<<<<<";
   FML_LOG(WARNING) << ">>>>>>>>>> 编译版本 1" << " <<<<<<<<<<";
-  FML_LOG(WARNING) << ">>>>>>>>>> 编译时间: " << __DATE__ << " " << __TIME__ 
-                << " <<<<<<<<<<";
+  FML_LOG(WARNING) << ">>>>>>>>>> 编译时间: " << __DATE__ << " " << __TIME__
+                   << " <<<<<<<<<<";
   FML_CHECK(!settings.enable_software_rendering || !settings.enable_impeller)
       << "Software rendering is incompatible with Impeller.";
   if (!settings.enable_impeller && settings.warn_on_impeller_opt_out) {
