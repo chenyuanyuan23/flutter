@@ -41,8 +41,23 @@ void ImageExternalTextureVKImpeller::ProcessFrame(PaintContext& context,
   if (image.is_null()) {
     return;
   }
+  
   JavaLocalRef hardware_buffer = HardwareBufferFor(image);
+  if (hardware_buffer.is_null()) {
+    FML_LOG(WARNING) << "[ImageTexture] Failed to get HardwareBuffer from Image, skipping frame";
+    CloseImage(image);
+    return;
+  }
+  
   AHardwareBuffer* latest_hardware_buffer = AHardwareBufferFor(hardware_buffer);
+  
+  // 检查 AHardwareBuffer 是否有效
+  if (latest_hardware_buffer == nullptr) {
+    FML_LOG(WARNING) << "[ImageTexture] Failed to get valid AHardwareBuffer, skipping frame update";
+    CloseHardwareBuffer(hardware_buffer);
+    CloseImage(image);
+    return;
+  }
 
   auto hb_desc =
       impeller::android::HardwareBuffer::Describe(latest_hardware_buffer);
@@ -54,6 +69,7 @@ void ImageExternalTextureVKImpeller::ProcessFrame(PaintContext& context,
     dl_image_ = existing_image;
 
     CloseHardwareBuffer(hardware_buffer);
+    CloseImage(image);
     return;
   }
 
@@ -61,6 +77,7 @@ void ImageExternalTextureVKImpeller::ProcessFrame(PaintContext& context,
       impeller_context_, latest_hardware_buffer, hb_desc.value());
   if (!texture_source->IsValid()) {
     CloseHardwareBuffer(hardware_buffer);
+    CloseImage(image);
     return;
   }
 
@@ -85,9 +102,13 @@ void ImageExternalTextureVKImpeller::ProcessFrame(PaintContext& context,
     barrier.new_layout = impeller::vk::ImageLayout::eShaderReadOnlyOptimal;
 
     if (!texture->SetLayout(barrier)) {
+      CloseHardwareBuffer(hardware_buffer);
+      CloseImage(image);
       return;
     }
     if (!impeller_context_->GetCommandQueue()->Submit({buffer}).ok()) {
+      CloseHardwareBuffer(hardware_buffer);
+      CloseImage(image);
       return;
     }
   }
@@ -97,6 +118,7 @@ void ImageExternalTextureVKImpeller::ProcessFrame(PaintContext& context,
     image_lru_.AddImage(dl_image_, key.value());
   }
   CloseHardwareBuffer(hardware_buffer);
+  CloseImage(image);
 }
 
 }  // namespace flutter

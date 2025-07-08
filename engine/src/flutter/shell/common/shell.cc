@@ -29,6 +29,7 @@
 #include "flutter/shell/common/skia_event_tracer_impl.h"
 #include "flutter/shell/common/switches.h"
 #include "flutter/shell/common/vsync_waiter.h"
+#include "flutter/shell/version/version.h"
 #include "rapidjson/stringbuffer.h"
 #include "rapidjson/writer.h"
 #include "third_party/dart/runtime/include/dart_tools_api.h"
@@ -105,7 +106,7 @@ void PerformInitializationTasks(Settings& settings) {
   {
     fml::LogSettings log_settings;
     log_settings.min_log_level =
-        settings.verbose_logging ? fml::kLogInfo : fml::kLogError;
+        settings.verbose_logging ? fml::kLogInfo : fml::kLogWarning;
     fml::SetLogSettings(log_settings);
   }
 
@@ -434,6 +435,12 @@ Shell::Shell(DartVMRef vm,
       is_gpu_disabled_sync_switch_(new fml::SyncSwitch(is_gpu_disabled)),
       weak_factory_gpu_(nullptr),
       weak_factory_(this) {
+  FML_LOG(WARNING) << ">>>>>>>>>> 使用自己编译的 Flutter Engine <<<<<<<<<<";
+  FML_LOG(WARNING) << ">>>>>>>>>> Engine Version: " << GetFlutterEngineVersion()
+                << " <<<<<<<<<<";
+  FML_LOG(WARNING) << ">>>>>>>>>> 编译版本 1" << " <<<<<<<<<<";
+  FML_LOG(WARNING) << ">>>>>>>>>> 编译时间: " << __DATE__ << " " << __TIME__ 
+                << " <<<<<<<<<<";
   FML_CHECK(!settings.enable_software_rendering || !settings.enable_impeller)
       << "Software rendering is incompatible with Impeller.";
   if (!settings.enable_impeller && settings.warn_on_impeller_opt_out) {
